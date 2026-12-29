@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#098E3E">
+<meta name="robots" content="noindex">
+<title>Painel | Saída de Paletes Oba</title>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --oba-verde:#098E3E; --oba-verde-esc:#06702F; --oba-folha:#6CB94A; --oba-laranja:#ED7E1E; --oba-verde-claro:#E8F5EC;
+  --fundo:#F5F7F5; --card:#FFFFFF; --borda:#E3E8E4; --texto:#1C2A21; --texto-2:#5F6F64; --erro:#D93636;
+  --at-fundo:#FDEBDB; --at-texto:#A4520D; --er-fundo:#FBE3E3; --er-texto:#A32424;
+  --raio:16px; --raio-sm:10px; --sombra:0 2px 10px rgba(16,40,24,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{min-height:100vh;font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;background:var(--fundo);color:var(--texto);-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--oba-folha);outline-offset:2px}
+.topo{position:sticky;top:0;z-index:10;background:var(--oba-verde);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 14px;border-radius:0 0 20px 20px}
+.topo-linha{display:flex;align-items:center;gap:12px;max-width:1100px;margin:0 auto}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.5px;background:#fff;color:var(--oba-verde);border-radius:10px;padding:2px 10px}
+.logo b{color:var(--oba-laranja)}
+.topo h1{font-size:18px;font-weight:700;line-height:1.2}
+.topo p{font-size:14px;opacity:.95}
+.topo .cresce{flex:1;min-width:0}
+.btn-icone{width:48px;height:48px;border:0;border-radius:12px;background:rgba(255,255,255,.15);color:#fff;display:grid;place-items:center;flex:none}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h2{font-size:20px;font-weight:800;margin-bottom:12px}
+.secao{font-size:15px;font-weight:800;margin:22px 2px 10px}
+.card{background:var(--card);border-radius:var(--raio);box-shadow:var(--sombra);padding:16px;margin-bottom:12px}
+.btn{min-height:52px;padding:10px 18px;border:0;border-radius:var(--raio-sm);font-weight:700;width:100%;background:var(--oba-verde-claro);color:var(--oba-verde-esc)}
+.btn.primario{background:var(--oba-verde);color:#fff}
+.btn.primario:active{background:var(--oba-verde-esc)}
+.btn.perigo{background:var(--er-fundo);color:var(--er-texto)}
+.btn:disabled{opacity:.55;cursor:default}
+.campo{display:block;margin-bottom:14px}
+.campo>span,.rotulo{display:block;font-size:15px;font-weight:700;margin-bottom:6px}
+.campo input,.campo select{width:100%;min-height:50px;padding:0 14px;border:1px solid var(--borda);border-radius:var(--raio-sm);background:#fff;font-size:16px}
+.msg-erro{background:var(--er-fundo);color:var(--er-texto);border-radius:var(--raio-sm);padding:12px 14px;font-weight:700;margin-bottom:12px}
+.aviso{background:var(--at-fundo);color:var(--at-texto);border-radius:var(--raio-sm);padding:12px 14px;font-weight:700;margin-bottom:12px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--oba-verde-claro);color:var(--oba-verde-esc);white-space:nowrap}
+.badge.atencao{background:var(--at-fundo);color:var(--at-texto)}
+.badge.erro{background:var(--er-fundo);color:var(--er-texto)}
+.vazio{text-align:center;color:var(--texto-2);padding:32px 16px}
+.skeleton{background:#E9EEEA;border-radius:var(--raio);height:84px;margin-bottom:12px;animation:sk 1.2s infinite alternate}
+@keyframes sk{to{opacity:.5}}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--texto);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50;width:max-content;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+dialog{border:0;border-radius:20px;padding:20px;width:min(440px,calc(100vw - 24px));margin:auto;color:var(--texto);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(16,40,24,.55)}
+dialog .btn{margin-top:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 48px}
+#login{max-width:420px;margin:24px auto}
+.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:16px}
+.barra .campo{margin:0;flex:1 1 140px}
+.barra .btn{width:auto;flex:0 0 auto}
+.abas{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto}
+.abas button{min-height:48px;padding:0 18px;border:0;border-radius:var(--raio-sm);background:none;font-weight:700;color:var(--texto-2);white-space:nowrap}
+.abas button[aria-selected=true]{background:var(--oba-verde);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.kpi{background:var(--card);border-radius:var(--raio);box-shadow:var(--sombra);padding:14px}
+.kpi span,.kpi small{font-size:14px;color:var(--texto-2);display:block}
+.kpi strong{display:block;font-size:30px;font-weight:800}
+.kpi.alerta{background:var(--at-fundo)} .kpi.alerta *{color:var(--at-texto)}
+@media(min-width:800px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.rola{overflow-x:auto;background:var(--card);border-radius:var(--raio);box-shadow:var(--sombra)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--borda);white-space:nowrap}
+td:first-child{white-space:normal;min-width:130px}
+th{font-size:14px;color:var(--texto-2)} tr:last-child td{border-bottom:0}
+.n{text-align:right;font-variant-numeric:tabular-nums} td.f{font-weight:800}
+.item{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.item .cresce{flex:1 1 230px;min-width:0;overflow-wrap:anywhere} .item small{display:block;color:var(--texto-2);font-size:14px}
+.item .qtd{font-size:28px;font-weight:800;min-width:56px}
+.item .btn{width:auto;min-height:48px}
+.hist{flex-basis:100%;color:var(--texto-2);font-size:14px;border-top:1px solid var(--borda);padding-top:8px}
+</style>
+</head>
+<body>
+<header class="topo"><div class="topo-linha"><span class="logo"><b>o</b>ba</span><div class="cresce"><h1>Painel de Saída de Paletes</h1><p>Logística Reversa</p></div>
+  <button class="btn-icone" id="sair" aria-label="Sair" hidden><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div></header>
+<main>
+  <div id="espera"><div class="skeleton"></div><div class="skeleton"></div></div>
+  <form id="login" class="card" hidden><h2>Entrar</h2><label class="campo"><span>E-mail</span><input id="em" type="email" autocomplete="username" required></label><label class="campo"><span>Senha</span><input id="se" type="password" autocomplete="current-password" required></label><div id="el" class="msg-erro" role="alert" hidden></div><button class="btn primario">Entrar</button></form>
+  <div id="app" hidden>
+    <div class="abas" role="tablist"><button role="tab" data-a="resumo">Resumo</button><button role="tab" data-a="saidas">Saídas</button><button role="tab" data-a="lojas">Links e senhas</button></div>
+    <div class="barra" id="filtro"><label class="campo"><span>De</span><input type="date" id="de"></label><label class="campo"><span>Até</span><input type="date" id="ate"></label><label class="campo"><span>Loja</span><select id="fl"><option value="">Todas</option></select></label><button class="btn" id="xls">Exportar Excel</button></div>
+    <div id="erro" class="msg-erro" role="alert" hidden></div>
+    <div id="tela"></div>
+  </div>
+</main>
+<dialog id="dlg" aria-labelledby="dlgT"></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script type="module">
+const CFG = {
+  apiKey:"AIzaSyBkFfeAsj2vkFRfIik9og5OES3lnNFpp8c",
+  authDomain:"saidapaleteslojas.firebaseapp.com",
+  databaseURL:"https://saidapaleteslojas-default-rtdb.firebaseio.com",
+  projectId:"saidapaleteslojas",
+  storageBucket:"saidapaleteslojas.firebasestorage.app",
+  messagingSenderId:"164161404930",
+  appId:"1:164161404930:web:eb8dbd2cc8bae382bb671b"
+};
+const SDK = "https://www.gstatic.com/firebasejs/13.5.1/";
+const CD = {id:"cd", slug:"cd", nome:"Recebimento CD"};
+// numero da loja, final do link, nome
+const LOJAS = [
+["69", "alphaville", "Alphaville"],
+["64", "alphaville-barueri", "Alphaville Barueri"],
+["6", "americana", "Americana"],
+["5", "amoreiras", "Amoreiras"],
+["36", "angelica", "Angelica"],
+["34", "analia-franco", "Anália Franco"],
+["71", "apucarana", "Apucarana"],
+["51", "aracaurias", "Aracaurias"],
+["146", "arapanes", "Arapanes"],
+["121", "arborais", "Arborais"],
+["24", "ataliba-leonel", "Ataliba Leonel"],
+["122", "bauru", "Bauru"],
+["3", "bonfim", "Bonfim"],
+["11", "butanta", "Butantã"],
+["73", "cambui-2", "Cambui 2"],
+["23", "cambui", "Cambuí"],
+["55", "campo-belo", "Campo Belo"],
+["1", "carolina-florence", "Carolina Florence"],
+["21", "centro", "Centro"],
+["134", "damha", "Damha"],
+["145", "embare-santos-2", "Embare (Santos 2)"],
+["127", "franca", "Franca"],
+["33", "galleria", "Galleria"],
+["88", "granja-viana", "Granja Viana"],
+["12", "ibitirama", "Ibitirama"],
+["104", "indaiatuba", "Indaiatuba"],
+["39", "interlagos", "Interlagos"],
+["149", "interlagos-2", "Interlagos 2"],
+["74", "itaim-bibi", "Itaim Bibi"],
+["139", "itaim-bibi-2", "Itaim Bibi 2"],
+["87", "itatiba", "Itatiba"],
+["80", "itu", "Itu"],
+["151", "j-cachoeiras", "J Cachoeiras"],
+["57", "jundiai", "Jundiai"],
+["108", "limeira", "Limeira"],
+["40", "market-place", "Market Place"],
+["13", "moema", "Moema"],
+["29", "mooca", "Mooca"],
+["19", "morumbi", "Morumbi"],
+["75", "nova-campinas", "Nova Campinas"],
+["123", "nova-cantareira", "Nova Cantareira"],
+["147", "olimpia", "Olimpia"],
+["81", "pamplona", "Pamplona"],
+["14", "penha", "Penha"],
+["43", "perdizes", "Perdizes"],
+["30", "piracicaba", "Piracicaba"],
+["38", "ribeirao-preto", "Ribeirão Preto"],
+["141", "rio-claro", "Rio Claro"],
+["15", "santana-pujol", "Santana Pujol"],
+["25", "santana-tolle", "Santana Tolle"],
+["42", "santo-andre", "Santo André"],
+["76", "santos", "Santos"],
+["72", "shopping-tatuape", "Shopping Tatuapé"],
+["26", "sorocaba-2", "Sorocaba 2"],
+["79", "sorocaba-3", "Sorocaba 3"],
+["31", "sousas", "Sousas"],
+["140", "swiss-park", "Swiss Park"],
+["67", "sao-bernardo", "São Bernardo"],
+["144", "sao-bernardo-2", "São Bernardo 2"],
+["136", "sao-carlos", "São Carlos"],
+["86", "sao-jose-do-rio-preto", "São José do Rio Preto"],
+["35", "sao-jose-dos-campos", "São José dos Campos"],
+["9", "tatuape", "Tatuapé"],
+["137", "taubate", "Taubaté"],
+["37", "teodoro-sampaio", "Teodoro Sampaio"],
+["17", "the-mall", "The Mall"],
+["128", "urbanova", "Urbanova"],
+["41", "vila-leopoldina", "Vila Leopoldina"],
+["32", "vila-mariana", "Vila Mariana"],
+["135", "vila-mariana-2", "Vila Mariana 2"],
+["56", "vila-mascote", "Vila Mascote"],
+["142", "vila-mascote-2", "Vila Mascote 2"]
+].map(([id,slug,nome]) => ({id,slug,nome}));
+const POR_ID = Object.fromEntries([...LOJAS, CD].map(l => [l.id, l]));
+const MODELOS = [["PBR","PBR"],["DESC","Descartável"],["CHEP","CHEP"]];
+const DESTINOS = {fornecedor:"Fornecedor", ceagesp:"Ceagesp", ceasa:"Ceasa"};
+const TIPOS = {
+  produto:"Chegou no CD com produto",
+  sobra_cd:"Sobra vazia devolvida no CD",
+  sobra_loja:"Sobra vazia devolvida na loja",
+  fornecedor:"Ficou no local da coleta",
+  perda:"Dado como perdido"
+};
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n||0).toLocaleString('pt-BR');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
+const quando = t => t ? new Date(t).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',','') : '';
+const destinoTxt = s => (DESTINOS[s.destino]||s.destino) + (s.fornecedor ? ': '+s.fornecedor : '');
+const qTxt = q => MODELOS.filter(([m]) => q?.[m]).map(([m,n]) => fmt(q[m])+' '+n).join(', ');
+const soma = q => MODELOS.reduce((a,[m]) => a + (q?.[m]||0), 0);
+const resta = s => Object.fromEntries(MODELOS.map(([m]) => [m, (s.q?.[m]||0) - (s.bx?.[m]||0)]).filter(x => x[1] > 0));
+// off = hora do celular; só vale quando o envio chegou mais de 2 minutos depois (loja sem internet)
+const enviadoDepois = s => !!s.off && s.ts - s.off > 120000;
+const horaSaida = s => enviadoDepois(s) ? s.off : s.ts;
+const plural = (n,um,muitos) => fmt(n)+' '+(n===1?um:muitos);
+const novoId = () => Date.now().toString(36) + [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(36).padStart(2,'0')).join('');
+const normSenha = s => s.trim().toUpperCase();
+async function hashSenha(loja, senha){
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(loja+':'+normSenha(senha)));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('');
+}
+let tToast;
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(tToast); tToast=setTimeout(()=>t.classList.remove('on'),3000); }
+
+// Baixa por transação: dois celulares não conseguem baixar o mesmo palete duas vezes
+async function gravarBaixa(F, db, id, tipo, q, onde){
+  const bid = novoId();
+  const r = await F.runTransaction(F.ref(db,'saidas/'+id), s => {
+    if (!s) return s;
+    if (s.status !== 'aberta') return;
+    const bx = {...(s.bx||{})};
+    for (const [m,n] of Object.entries(q)){
+      bx[m] = (bx[m]||0) + n;
+      if (bx[m] > (s.q[m]||0)) return;
+    }
+    s.bx = bx;
+    s.baixas = {...(s.baixas||{}), [bid]:{tipo, q, total:soma(q), onde, ts:F.serverTimestamp()}};
+    if (soma(bx) === s.total){ s.status = 'fechada'; s.abertaLoja = null; }
+    return s;
+  }, {applyLocally:false});
+  if (!r.committed || !r.snapshot.exists()) throw new Error('saldo-mudou');
+}
+
+const TESTE = ['41','11','9','24','19','1','17'];
+const PRAZO_H = 24; // saída aberta há mais tempo que isso aparece como atrasada
+const LIM = 100;
+let F, db, auth, doPeriodo=null, abertas=null, senhas=null, parar=[], aba='resumo', verTodas=false, soAbertas=false, limite=LIM;
+const diaSP = t => new Date(t).toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
+const usado = (s,...t) => Object.values(s.baixas||{}).filter(b => t.includes(b.tipo)).reduce((a,b) => a+b.total, 0);
+const valida = s => s.status!=='cancelada';
+const falta = s => s.status==='aberta' ? soma(resta(s)) : 0;
+const atrasada = s => s.status==='aberta' && Date.now()-horaSaida(s) > PRAZO_H*3600000;
+const lista = v => Object.entries(v||{}).map(([id,x]) => ({id,...x})).sort((a,b) => horaSaida(b)-horaSaida(a));
+
+try {
+  const [a,b,c] = await Promise.all(['app','auth','database'].map(x => import(SDK+'firebase-'+x+'.js')));
+  F={...a,...b,...c}; const app=F.initializeApp(CFG,'painel'); auth=F.getAuth(app); db=F.getDatabase(app);
+  F.onAuthStateChanged(auth, u => { $('espera').hidden=true; $('login').hidden=!!u; $('app').hidden=!u; $('sair').hidden=!u; u ? entrar() : pararTudo(); });
+} catch { $('espera').innerHTML='<p class="msg-erro">Sem conexão. Verifique a internet e abra a página de novo.</p>'; }
+
+$('login').onsubmit = async e => { e.preventDefault(); $('el').hidden=true; const b=e.target.querySelector('button'); b.disabled=true;
+  try { await F.signInWithEmailAndPassword(auth,$('em').value.trim(),$('se').value); $('se').value=''; }
+  catch(x){ $('el').textContent=/network/.test(x.code)?'Sem conexão. Tente de novo.':/too-many/.test(x.code)?'Muitas tentativas. Aguarde alguns minutos.':'E-mail ou senha incorretos.'; $('el').hidden=false; }
+  b.disabled=false; };
+$('sair').onclick = () => F.signOut(auth);
+function pararTudo(){ parar.forEach(f=>f()); parar=[]; doPeriodo=abertas=senhas=null; }
+const semAcesso = () => { $('erro').textContent='Este e-mail não tem acesso ao painel, ou as regras do Firebase ainda não foram publicadas.'; $('erro').hidden=false; };
+
+function entrar(){
+  const sp = Object.fromEntries(new URLSearchParams(location.search));
+  $('ate').value = sp.ate || diaSP(Date.now()); $('de').value = sp.de || diaSP(Date.now()-13*86400000);
+  $('fl').innerHTML = '<option value="">Todas</option>'+LOJAS.map(l=>`<option value="${l.id}">${esc(l.nome)}</option>`).join('');
+  escutar(); pintar();
+}
+function escutar(){
+  pararTudo(); $('erro').hidden=true;
+  const ini=Date.parse($('de').value+'T00:00:00-03:00'), fim=Date.parse($('ate').value+'T23:59:59.999-03:00');
+  if (!(ini<=fim)){ $('erro').textContent='A data inicial precisa ser antes da final.'; $('erro').hidden=false; doPeriodo=[]; abertas=[]; pintar(); return; }
+  const base=F.ref(db,'saidas');
+  // registro enviado com atraso tem ts depois da saída: busca 7 dias a mais e filtra pela hora real
+  parar.push(F.onValue(F.query(base,F.orderByChild('ts'),F.startAt(ini),F.endAt(fim+7*86400000)), s => { doPeriodo=lista(s.val()).filter(x => horaSaida(x)>=ini && horaSaida(x)<=fim); pintar(); }, semAcesso));
+  parar.push(F.onValue(F.query(base,F.orderByChild('status'),F.equalTo('aberta')), s => { abertas=lista(s.val()); pintar(); }, semAcesso));
+  parar.push(F.onValue(F.ref(db,'senhas'), s => { senhas=s.val()||{}; pintar(); }, semAcesso));
+}
+$('de').onchange=$('ate').onchange=()=>{ if($('de').value&&$('ate').value) escutar(); };
+$('fl').onchange=()=>pintar();
+document.querySelectorAll('.abas button').forEach(b => b.onclick=()=>{ aba=b.dataset.a; soAbertas=false; limite=LIM; pintar(); });
+const daLoja = L => L.filter(s => !$('fl').value || s.loja===$('fl').value);
+
+function pintar(){
+  document.querySelectorAll('.abas button').forEach(b => b.setAttribute('aria-selected', b.dataset.a===aba));
+  $('filtro').hidden = aba==='lojas';
+  if (doPeriodo===null||abertas===null||senhas===null){ $('tela').innerHTML = $('erro').hidden ? '<div class="skeleton"></div><div class="skeleton"></div>' : ''; return; }
+  ({resumo,saidas,lojas})[aba]();
+}
+function grupo(L, chave){
+  const g={};
+  for (const s of L){ const k=chave(s), x=g[k]??={k,saidas:0,levou:0,prod:0,sobra:0,forn:0,perda:0,falta:0};
+    x.saidas++; x.levou+=s.total; x.prod+=usado(s,'produto'); x.sobra+=usado(s,'sobra_cd','sobra_loja'); x.forn+=usado(s,'fornecedor'); x.perda+=usado(s,'perda'); x.falta+=falta(s); }
+  return Object.values(g).sort((a,b)=>b.falta-a.falta||b.levou-a.levou);
+}
+const COL=[['saidas','Saídas'],['levou','Levou'],['prod','Voltou com produto'],['sobra','Sobra devolvida'],['forn','Ficou na coleta'],['perda','Perdido'],['falta','Sem confirmação']];
+const tabela=(t,G)=>`<div class="rola"><table><thead><tr><th>${t}</th>${COL.map(c=>`<th class="n">${c[1]}</th>`).join('')}</tr></thead><tbody>${G.map(x=>`<tr><td><b>${esc(x.k)}</b></td>${COL.map(c=>`<td class="n${c[0]==='falta'?' f':''}">${c[0]==='falta'&&x.falta?`<span class="badge atencao">${fmt(x.falta)}</span>`:fmt(x[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+function resumo(){
+  const L=daLoja(doPeriodo).filter(valida), T=grupo(L,()=>'')[0]||{levou:0,prod:0,sobra:0,falta:0,saidas:0}, at=daLoja(abertas).filter(atrasada);
+  $('tela').innerHTML = `<div class="kpis">
+    <div class="kpi"><span>Retirados das lojas</span><strong>${fmt(T.levou)}</strong><small>em ${plural(T.saidas,'saída','saídas')}</small></div>
+    <div class="kpi"><span>Voltaram com produto</span><strong>${fmt(T.prod)}</strong><small>chegaram no CD</small></div>
+    <div class="kpi"><span>Sobra devolvida</span><strong>${fmt(T.sobra)}</strong><small>vazios, na loja ou no CD</small></div>
+    <div class="kpi ${T.falta?'alerta':''}"><span>Sem confirmação</span><strong>${fmt(T.falta)}</strong><small>saíram e ninguém confirmou</small></div></div>
+    ${at.length?`<div class="aviso" style="margin-top:14px">${plural(at.length,'saída aberta','saídas abertas')} há mais de ${PRAZO_H} horas, com ${plural(at.reduce((a,s)=>a+falta(s),0),'palete','paletes')} (todas as datas). <button class="btn" id="va" style="width:auto;margin-top:10px;display:block">Ver saídas abertas</button></div>`:''}
+    ${L.length?`<p class="secao">Por motorista</p>${tabela('Motorista',grupo(L,s=>s.motorista))}<p class="secao">Por loja</p>${tabela('Loja',grupo(L,s=>POR_ID[s.loja]?.nome||s.loja))}<p class="secao">Por destino</p>${tabela('Destino',grupo(L,destinoTxt))}`:'<p class="vazio">Nenhuma saída registrada neste período.</p>'}`;
+  if($('va')) $('va').onclick=()=>{ aba='saidas'; soAbertas=true; limite=LIM; pintar(); scrollTo(0,0); };
+}
+function situacao(s){ return s.status==='cancelada'?'<span class="badge erro">Cancelada</span>':s.status==='fechada'?'<span class="badge">Tudo confirmado</span>':`<span class="badge atencao">${atrasada(s)?'Atrasada, faltam':'Faltam'} ${fmt(falta(s))}</span>`; }
+function saidas(){
+  const L=daLoja(soAbertas?abertas:doPeriodo);
+  $('tela').innerHTML=`<label style="display:flex;align-items:center;gap:10px;min-height:48px;font-weight:700"><input type="checkbox" id="sa" style="width:22px;height:22px" ${soAbertas?'checked':''}>Só as abertas, de todas as datas</label>`+(L.length?L.slice(0,limite).map(s=>`<div class="card item"><span class="qtd">${fmt(s.total)}</span><div class="cresce"><b>${esc(POR_ID[s.loja]?.nome||s.loja)} para ${esc(destinoTxt(s))}</b><small>${esc(s.motorista)}, ${esc(s.placa)}</small><small>${quando(horaSaida(s))}, ${esc(qTxt(s.q))}${enviadoDepois(s)?', enviado depois por falta de internet':''}</small></div>${situacao(s)}${s.status==='aberta'?`<button class="btn" data-id="${esc(s.id)}">Resolver</button>`:''}
+    ${s.baixas?`<div class="hist">${Object.values(s.baixas).sort((a,b)=>a.ts-b.ts).map(b=>`${quando(b.ts)}: ${esc(TIPOS[b.tipo]||b.tipo)}, ${esc(qTxt(b.q))}`).join('<br>')}</div>`:''}</div>`).join('')+(L.length>limite?`<button class="btn" id="mais">Mostrar mais ${fmt(Math.min(LIM,L.length-limite))}</button>`:''):'<p class="vazio">Nenhuma saída para mostrar.</p>');
+  $('sa').onchange=e=>{ soAbertas=e.target.checked; limite=LIM; pintar(); };
+  if($('mais')) $('mais').onclick=()=>{ limite+=LIM; pintar(); };
+  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>resolver(L.find(s=>s.id===b.dataset.id)));
+}
+function resolver(s){
+  const d=$('dlg'), r=resta(s), n=soma(r);
+  d.innerHTML=`<h2 id="dlgT">${esc(s.motorista)}</h2><p>Saída da loja ${esc(POR_ID[s.loja]?.nome||s.loja)}. Faltam ${plural(n,'palete','paletes')} (${esc(qTxt(r))}).</p><p style="margin-top:10px;color:var(--texto-2)">Chegada normal é confirmada pelo link do CD ou da loja. Aqui é só para exceção, e não dá para desfazer.</p><div id="eb" class="msg-erro" role="alert" style="margin:12px 0 0" hidden></div>
+    <button class="btn perigo" id="bp">Dar ${fmt(n)} como perdido</button>${s.baixas?'':'<button class="btn perigo" id="bc">Cancelar, foi lançada errada</button>'}<button class="btn" id="bn">Voltar</button>`;
+  const faz=async f=>{ d.querySelectorAll('button').forEach(b=>b.disabled=true); try{ await f(); d.close(); toast('Saída atualizada'); }catch{ $('eb').textContent='Não foi possível gravar. Feche e tente de novo.'; $('eb').hidden=false; d.querySelectorAll('button').forEach(b=>b.disabled=false); } };
+  $('bn').onclick=()=>d.close(); $('bp').onclick=()=>faz(()=>gravarBaixa(F,db,s.id,'perda',r,'gestor'));
+  if($('bc')) $('bc').onclick=()=>faz(()=>F.update(F.ref(db,'saidas/'+s.id),{status:'cancelada',abertaLoja:null}));
+  d.showModal();
+}
+const linkDe = l => new URL('index.html?loja='+l.slug, location.href.split('?')[0]).href;
+function lojas(){
+  const ids=['cd',...TESTE], L=[...ids.map(i=>POR_ID[i]), ...LOJAS.filter(l=>!ids.includes(l.id)&&(verTodas||senhas[l.id]))];
+  $('tela').innerHTML=`<p style="margin-bottom:14px;color:var(--texto-2)">A senha aparece uma única vez, junto com a mensagem pronta para o WhatsApp. Criar uma nova bloqueia a anterior.</p>`+L.map(l=>`<div class="card item"><div class="cresce"><b>${esc(l.nome)}</b><small>${l.id==='cd'?'Confere o que chega no CD':'Loja '+l.id}</small><small>${esc(linkDe(l))}</small></div>${senhas[l.id]?'<span class="badge">Com senha</span>':'<span class="badge atencao">Sem senha</span>'}<button class="btn" data-s="${l.id}">${senhas[l.id]?'Trocar senha':'Criar senha'}</button></div>`).join('')+(verTodas?'':`<button class="btn" id="vt">Mostrar as outras lojas</button>`);
+  if($('vt')) $('vt').onclick=()=>{ verTodas=true; pintar(); };
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>dlgSenha(POR_ID[b.dataset.s]));
+}
+function dlgSenha(l){
+  const d=$('dlg'), al='ABCDEFGHJKMNPQRSTUVWXYZ23456789', max=256-256%al.length; let sug='';
+  while(sug.length<6){ const x=crypto.getRandomValues(new Uint8Array(1))[0]; if(x<max) sug+=al[x%al.length]; }
+  d.innerHTML=`<h2 id="dlgT">Senha de ${esc(l.nome)}</h2><label class="campo"><span>Nova senha (letras e números, 6 ou mais)</span><input id="ns" value="${sug}" maxlength="20" autocomplete="off"></label><div id="eb" class="msg-erro" role="alert" hidden></div><button class="btn primario" id="bs">Salvar senha</button><button class="btn" id="bn">Cancelar</button>`;
+  $('bn').onclick=()=>d.close();
+  $('bs').onclick=async()=>{ const s=normSenha($('ns').value); const er=m=>{ $('eb').textContent=m; $('eb').hidden=false; };
+    if(!/^[A-Z0-9]{6,20}$/.test(s)) return er('Use só letras e números, com 6 ou mais.');
+    $('bs').disabled=true;
+    try{ await F.set(F.ref(db,'senhas/'+l.id), await hashSenha(l.id,s)); }catch{ $('bs').disabled=false; return er('Não foi possível salvar. Tente de novo.'); }
+    const m=l.id==='cd'?`Oba | Saída de Paletes: recebimento CD\n\nQuando o motorista chegar da coleta, abra o link, ache o nome ou a placa dele e confirme quantos paletes vieram com produto e quantos sobraram vazios.\n\nLink: ${linkDe(l)}\nSenha: ${s}`
+      :`Oba | Saída de Paletes: loja ${l.nome}\n\nToda vez que um motorista levar palete da loja para coleta, registre neste link antes de ele sair. Se ele voltar com sobra, registre em "Devolver sobra".\n\nLink: ${linkDe(l)}\nSenha: ${s}\n\nPalete só sai da loja com registro.`;
+    d.innerHTML=`<h2 id="dlgT">Senha salva</h2><p>Copie agora. Depois de fechar, a senha não aparece mais.</p><pre id="mm" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:var(--fundo);border-radius:10px;padding:12px;margin-top:12px;user-select:all">${esc(m)}</pre><button class="btn primario" id="cp">Copiar mensagem</button><button class="btn" id="bn">Fechar</button>`;
+    $('bn').onclick=()=>d.close(); $('cp').onclick=async()=>{ try{ await navigator.clipboard.writeText(m); $('cp').textContent='Copiado'; }catch{ $('cp').textContent='Selecione o texto e copie'; } };
+  };
+  d.showModal();
+}
+$('xls').onclick = async () => {
+  const L=daLoja(aba==='saidas'&&soAbertas?abertas:doPeriodo||[]); if(!L.length) return toast('Nada para exportar neste período');
+  $('xls').disabled=true;
+  try {
+    if(!window.XLSX) await new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=ok; s.onerror=()=>{s.remove();no();}; document.head.append(s); });
+    const dt=t=>{ const [d,h]=quando(t).split(' '); return [d,h]; };
+    const st={aberta:'Aberta',fechada:'Tudo confirmado',cancelada:'Cancelada'};
+    const A=[['Data','Hora','Nº loja','Loja','Destino','Fornecedor','Motorista','Placa','PBR','Descartável','CHEP','Total levado','Voltou com produto','Sobra devolvida na loja','Sobra devolvida no CD','Ficou no local da coleta','Perdido','Sem confirmação','Situação'],
+      ...L.map(s=>[...dt(horaSaida(s)),Number(s.loja),POR_ID[s.loja]?.nome||s.loja,DESTINOS[s.destino],s.fornecedor||'',s.motorista,s.placa,s.q.PBR||0,s.q.DESC||0,s.q.CHEP||0,s.total,usado(s,'produto'),usado(s,'sobra_loja'),usado(s,'sobra_cd'),usado(s,'fornecedor'),usado(s,'perda'),falta(s),st[s.status]])];
+    const w=XLSX.utils.aoa_to_sheet(A); w['!cols']=A[0].map((h,i)=>({wch:Math.max(h.length,[3,5,6].includes(i)?24:10)+1})); w['!autofilter']={ref:w['!ref']};
+    const b=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(b,w,'Saídas'); XLSX.writeFile(b,`Saida_Paletes_${$('de').value}_a_${$('ate').value}.xlsx`);
+  } catch { toast('Não foi possível gerar o Excel. Verifique a internet.'); }
+  $('xls').disabled=false;
+};
+</script>
+</body>
+</html>
